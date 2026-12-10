@@ -36,4 +36,20 @@ class LimitTest {
     assertThat(r.outOfMemory()).as(r.output()).isFalse();
     assertThat(r.exitCode()).as(r.output()).isZero();
   }
+
+  @Test
+  void twoSelectsJustUnderTheCapAtOnceOnA128MbHeap() throws Exception {
+    SmallHeap.Result r = SmallHeap.run(TwoSelectsAtTheCap.class);
+    System.out.println(r.output());
+    assertThat(r.outOfMemory()).as(r.output()).isFalse();
+    assertThat(r.exitCode()).as(r.output()).isZero();
+  }
+
+  @Test
+  void twoSelectsOfWhatTheShareHoldsAloneAtOnceOnA128MbHeapGiveOneAndTheOtherOrWords() throws Exception {
+    SmallHeap.Result r = SmallHeap.run(TwoSelectsAtTheCap.class, "share");
+    System.out.println(r.output());
+    assertThat(r.outOfMemory()).as(r.output()).isFalse();
+    assertThat(r.exitCode()).as(r.output()).isZero();
+  }
 }

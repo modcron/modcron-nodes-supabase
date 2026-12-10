@@ -7,6 +7,7 @@ import com.modcron.kit.KitRequest;
 import com.modcron.node.DraftView;
 import com.modcron.node.Field;
 import com.modcron.node.FieldKind;
+import com.modcron.node.MemoryEstimate;
 import com.modcron.node.MemoryLease;
 import com.modcron.node.Message;
 import com.modcron.node.NodeError;
@@ -528,6 +529,31 @@ public class Supabase implements ProcessNode<Supabase.Config> {
         List<String[]> params = new ArrayList<>(fixed);
         params.add(new String[] {"limit", Integer.toString(want)});
         params.add(new String[] {"offset", Integer.toString(rows.size())});
+        if (!rows.isEmpty()) {
+          // Rows are already held: never wait for room to read more (two selects each holding rows and waiting for
+          // the other's would stall for the whole time limit). Room for the page is found at once, or fewer rows are
+          // asked for, or the select is refused in words naming how much it holds.
+          long perRow = Math.max(1, chars / rows.size());
+          long pageBytes = perRow * want;
+          try (MemoryLease room = host.memory().reserve(MemoryEstimate.bytes(pageBytes) + MemoryEstimate.jsonText(pageBytes))) {
+            // given back at once: the read takes it, as the kit's reading of the page reserves
+          } catch (Overloaded busy) {
+            if (size > 1) {
+              size = Math.max(1, size / 2);
+              continue;
+            }
+            throw new NodeError(
+                "The select holds "
+                    + Support.count(rows.size(), "row")
+                    + " ("
+                    + Support.mib(chars)
+                    + " of text) and the server has no working memory for the next page now ("
+                    + busy.getMessage()
+                    + "). Nothing was changed: ask for fewer rows (Most rows) or fewer columns (Columns), or select again when"
+                    + " other nodes have finished",
+                busy);
+          }
+        }
         JsonNode page;
         long[] bytes = {0};
         try {
@@ -566,7 +592,7 @@ public class Supabase implements ProcessNode<Supabase.Config> {
                   + ", more than a node holds in working memory: ask for fewer rows (Most rows), fewer"
                   + " columns (Columns) or a narrower filter, and read the rest in a second step");
         }
-        lease.grow(bytes[0] * 3);
+        lease.grow(MemoryEstimate.jsonText(bytes[0]));
         for (JsonNode r : page) {
           if (rows.size() >= most) {
             truncated = true;
@@ -676,7 +702,7 @@ public class Supabase implements ProcessNode<Supabase.Config> {
         // The rows come back in the answer: check, before anything is sent, that room for it can be had.
         // (A refusal here means nothing was sent; one after the send says it may have been carried out.)
         try {
-          lease.grow(text.length() * 8L);
+          lease.grow(MemoryEstimate.jsonText(text.length()));
         } catch (Overloaded busy) {
           throw new NodeError(
               "Nothing was sent: the server has no working memory to read the rows back for "

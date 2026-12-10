@@ -5,6 +5,7 @@ import com.modcron.kit.testing.FakeService;
 import com.modcron.kit.testing.FakeService.Answer;
 import com.modcron.kit.testing.SmallServer;
 import com.modcron.node.Field;
+import com.modcron.node.MemoryEstimate;
 import com.modcron.node.Message;
 import com.modcron.node.NodeHost;
 import com.modcron.node.NodeType;
@@ -25,7 +26,7 @@ import tools.jackson.databind.JsonNode;
  *   <li>Supabase selecting at its limit (10,000 rows) a table of rows of about 1.6 KB each (16 MB of
  *       them, 1,000 a request): more than a node holds, so it must be refused in words, not cut and
  *       not an exit;
- *   <li>Supabase selecting a table of 1,500 such rows (2.4 MB): within what it holds, so it must
+ *   <li>Supabase selecting a table of {@link #MEDIUM} such rows (about 0.7 MB of text, which {@link MemoryEstimate#jsonText} reserves 12 times over): within what it holds, so it must
  *       give them all;
  *   <li>Supabase Storage downloading a file of 5 MiB onto the Modcron message.
  * </ul>
@@ -35,7 +36,10 @@ import tools.jackson.databind.JsonNode;
  */
 public final class TwoAtTheLimit {
   static final int BIG = 10_000;
-  static final int MEDIUM = 1_500;
+  /** What a node reserves for the rows it gathers, besides another at its limit: about 0.7 MB of text at 12 times. */
+  static final long SELECT_RESERVE = 8_000_000;
+  /** The rows that fit: what {@link MemoryEstimate#jsonText} reserves for them stays within {@link #SELECT_RESERVE}. */
+  static final int MEDIUM = (int) (SELECT_RESERVE / MemoryEstimate.jsonText(1_700));
   static final long FILE = Long.getLong("file.bytes", 5L * 1024 * 1024);
   static final String FILLER = "x".repeat(1_600);
 

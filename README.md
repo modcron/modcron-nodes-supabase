@@ -23,7 +23,7 @@ Under Services create a **Supabase project** service and pick it in each node's 
 | Field | Meaning |
 |---|---|
 | Project URL | `https://<ref>.supabase.co` (Project Settings, API), or your self-hosted gateway |
-| API key | a secret field: kept in the secrets store, never shown again, never in a log line, an error, an alarm or a Modcron message. A new key is used from the next message on, with no reset. |
+| API key | a secret field: kept in the server's encrypted secrets file, never shown again, never in a log line, an error, an alarm or a Modcron message. A new key is used from the next message on, with no reset. |
 
 The **`service_role`** key acts with full access and passes row level security: keep it to flows only you can edit. The **`anon`** key is bound by row level security, so with it the project's policies decide what a flow may do. Both the legacy JWT keys and the newer `sb_publishable_…` / `sb_secret_…` keys work ([ADR 0003](docs/adr/0003-the-key-is-also-a-bearer-token-only-when-it-is-a-jwt.md)). A key Supabase answers with 401 raises the node's alarm, cleared when a call works.
 

@@ -39,7 +39,7 @@ final class SupabaseApi implements AutoCloseable {
 
   /**
    * The project's settings as they are now: the server fills in its secret fields at each call, so
-   * a key changed in the secrets store (which restarts no node) is seen here at once.
+   * a key changed in the server's encrypted secrets file (which restarts no node) is seen here at once.
    */
   static SupabaseProject settings(NodeHost<?> host, String service) throws NodeError {
     if (service == null || service.isBlank()) {

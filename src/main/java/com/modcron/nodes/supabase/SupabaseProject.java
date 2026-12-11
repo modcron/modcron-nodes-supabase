@@ -35,7 +35,7 @@ public record SupabaseProject(
                     + " that uses this service can read, change and delete any row and file of the project."
                     + " Where you can, use the anon (publishable, sb_publishable_) key with row level security"
                     + " policies that allow only what the flows need. Kept in the"
-                    + " secrets store; never shown again, never written to a log line, an error or a Modcron"
+                    + " server's encrypted secrets file; never shown again, never written to a log line, an error or a Modcron"
                     + " message. A new key is used from the next message on, with no reset.")
         String apiKey) {
 

@@ -211,11 +211,21 @@ final class SupabaseApi implements AutoCloseable {
     return r.header(r.method().equals("GET") ? "Accept-Profile" : "Content-Profile", schema.strip());
   }
 
-  /** The rows of a read: the JSON list. */
-  JsonNode rows(String path, List<String[]> params, String schema, long[] size) throws NodeError {
+  /**
+   * The rows of a read: the JSON list. A select that already holds rows (the ones gathered so far)
+   * while it reads the next page ({@code holding}) never waits for more working memory: the read is
+   * refused at once and the caller asks for fewer rows. With nothing held, it waits for room as any
+   * read.
+   */
+  JsonNode rows(String path, List<String[]> params, String schema, long[] size, boolean holding)
+      throws NodeError {
     String q = query(params);
     checkQuery(q);
-    try (KitAnswer a = http.send(schema(KitRequest.get(path + q), schema))) {
+    KitRequest request = KitRequest.get(path + q);
+    if (holding) {
+      request.holding();
+    }
+    try (KitAnswer a = http.send(schema(request, schema))) {
       size[0] = a.size();
       return a.json();
     }

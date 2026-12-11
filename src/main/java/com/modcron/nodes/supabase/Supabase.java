@@ -529,35 +529,10 @@ public class Supabase implements ProcessNode<Supabase.Config> {
         List<String[]> params = new ArrayList<>(fixed);
         params.add(new String[] {"limit", Integer.toString(want)});
         params.add(new String[] {"offset", Integer.toString(rows.size())});
-        if (!rows.isEmpty()) {
-          // Rows are already held: never wait for room to read more (two selects each holding rows and waiting for
-          // the other's would stall for the whole time limit). Room for the page is found at once, or fewer rows are
-          // asked for, or the select is refused in words naming how much it holds.
-          long perRow = Math.max(1, chars / rows.size());
-          long pageBytes = perRow * want;
-          try (MemoryLease room = host.memory().reserve(MemoryEstimate.bytes(pageBytes) + MemoryEstimate.jsonText(pageBytes))) {
-            // given back at once: the read takes it, as the kit's reading of the page reserves
-          } catch (Overloaded busy) {
-            if (size > 1) {
-              size = Math.max(1, size / 2);
-              continue;
-            }
-            throw new NodeError(
-                "The select holds "
-                    + Support.count(rows.size(), "row")
-                    + " ("
-                    + Support.mib(chars)
-                    + " of text) and the server has no working memory for the next page now ("
-                    + busy.getMessage()
-                    + "). Nothing was changed: ask for fewer rows (Most rows) or fewer columns (Columns), or select again when"
-                    + " other nodes have finished",
-                busy);
-          }
-        }
         JsonNode page;
         long[] bytes = {0};
         try {
-          page = a.rows(path, params, c.schema(), bytes);
+          page = a.rows(path, params, c.schema(), bytes, !rows.isEmpty());
         } catch (CallFailed f) {
           if (f.kind() != CallFailed.Kind.TOO_LARGE) {
             throw f;
@@ -572,12 +547,26 @@ public class Supabase implements ProcessNode<Supabase.Config> {
           size = Math.max(1, size / 2);
           continue;
         } catch (Overloaded busy) {
-          // Short of working memory for a page this size (other nodes hold it): ask for half as many rows.
-          if (size <= 1) {
+          // Short of working memory for a page this size (other nodes hold it): the read never waits while the
+          // rows gathered are held (two selects each holding rows and waiting for the other's would stall for the
+          // whole time limit), so ask for half as many rows.
+          if (size > 1) {
+            size = Math.max(1, size / 2);
+            continue;
+          }
+          if (rows.isEmpty()) {
             throw busy;
           }
-          size = Math.max(1, size / 2);
-          continue;
+          throw new NodeError(
+              "The select holds "
+                  + Support.count(rows.size(), "row")
+                  + " ("
+                  + Support.mib(chars)
+                  + " of text) and the server has no working memory for the next page now ("
+                  + busy.getMessage()
+                  + "). Nothing was changed: ask for fewer rows (Most rows) or fewer columns (Columns), or select again when"
+                  + " other nodes have finished",
+              busy);
         }
         if (!page.isArray()) {
           throw new NodeError("Supabase answered with " + kind(page) + " where a list of rows was expected");

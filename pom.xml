@@ -5,7 +5,7 @@
   <groupId>com.modcron</groupId>
   <!-- The plugin id (Modcron-Plugin-Id) is this artifact id: permanent. -->
   <artifactId>modcron-nodes-supabase</artifactId>
-  <version>0.1.1-SNAPSHOT</version>
+  <version>0.1.1</version>
   <name>Modcron Supabase nodes</name>
   <description>Supabase nodes for Modcron: Supabase (select, insert, update, upsert and delete rows, and call a database function, through the PostgREST API) and Supabase Storage (upload and download a file).</description>
   <url>https://github.com/modcron/modcron-nodes-supabase</url>

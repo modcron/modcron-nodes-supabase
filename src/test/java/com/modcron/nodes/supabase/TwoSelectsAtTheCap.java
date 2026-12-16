@@ -59,7 +59,7 @@ public final class TwoSelectsAtTheCap {
             String words = p.path("refused").asString();
             System.out.println("refused in words: " + words);
             refused++;
-            fine &= words.contains("working memory") || words.contains("over 4 MiB");
+            fine &= words.contains("working memory") || words.contains("over 4 MB");
           } else if (p.path("supabase").has("rows")) {
             int n = p.path("supabase").path("count").asInt();
             System.out.println("gave " + n + " rows");

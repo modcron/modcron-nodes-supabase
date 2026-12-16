@@ -207,7 +207,7 @@ class StorageTest {
     assertThat(small).hasSize(1);
     assertThat(small.getFirst().field()).isEqualTo("largestMib");
     assertThat(small.getFirst().severity()).isEqualTo(com.modcron.node.Severity.WARNING);
-    assertThat(small.getFirst().message()).contains("50 MiB").contains("16 MiB of working memory").contains("128 MB server holds about 16 MiB");
+    assertThat(small.getFirst().message()).contains("50 MB").contains("16 MB of working memory").contains("128 MB server holds about 16 MB");
     assertThat(new SupabaseStorage().validate(c, draft(64L << 20))).isEmpty();
     assertThat(new SupabaseStorage().validate(c, draft(0))).isEmpty(); // not known: no warning
   }

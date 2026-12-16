@@ -185,7 +185,7 @@ public class Supabase implements ProcessNode<Supabase.Config> {
               help =
                   "The most rows to return, 1 to 10,000. If the table has more, the result says truncated:"
                       + " true (only then). The rows are held in the server's working memory: a result over"
-                      + " about 4 MiB is refused in words (ask for fewer rows or fewer columns), never cut.")
+                      + " about 4 MB is refused in words (ask for fewer rows or fewer columns), never cut.")
           Integer mostRows,
       @Field(
               label = "Rows per request",
@@ -540,7 +540,7 @@ public class Supabase implements ProcessNode<Supabase.Config> {
           if (size <= 1) {
             throw new NodeError(
                 "A single row is larger than the answer cap ("
-                    + Support.mib(KitHttp.DEFAULT_ANSWER_CAP)
+                    + Support.mb(KitHttp.DEFAULT_ANSWER_CAP)
                     + "): ask for fewer columns",
                 f);
           }
@@ -561,7 +561,7 @@ public class Supabase implements ProcessNode<Supabase.Config> {
               "The select holds "
                   + Support.count(rows.size(), "row")
                   + " ("
-                  + Support.mib(chars)
+                  + Support.mb(chars)
                   + " of text) and the server has no working memory for the next page now ("
                   + busy.getMessage()
                   + "). Nothing was changed: ask for fewer rows (Most rows) or fewer columns (Columns), or select again when"
@@ -575,7 +575,7 @@ public class Supabase implements ProcessNode<Supabase.Config> {
         if (chars > BODY_CHARS) {
           throw new NodeError(
               "The rows are over "
-                  + Support.mib(BODY_CHARS)
+                  + Support.mb(BODY_CHARS)
                   + " after "
                   + Support.count(rows.size() + page.size(), "row")
                   + ", more than a node holds in working memory: ask for fewer rows (Most rows), fewer"
@@ -679,9 +679,9 @@ public class Supabase implements ProcessNode<Supabase.Config> {
     if (text.length() > BODY_CHARS) {
       throw new NodeError(
           "The rows are "
-              + Support.mib(text.length())
+              + Support.mb(text.length())
               + ", over the "
-              + Support.mib(BODY_CHARS)
+              + Support.mb(BODY_CHARS)
               + " one request takes: send fewer rows at a time");
     }
     KitRequest request;

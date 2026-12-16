@@ -116,13 +116,13 @@ public class SupabaseStorage implements ProcessNode<SupabaseStorage.Config> {
                       + " path. May use {{path}}.")
           String attachAs,
       @Field(
-              label = "Largest download (MiB)",
+              label = "Largest download (MB)",
               kind = FieldKind.NUMBER,
               defaultValue = "50",
               showWhen = "operation=" + DOWNLOAD,
               help =
-                  "The largest file a download takes, 1 to 50 MiB; a larger one is refused in words. A file is"
-                      + " held whole in the server's working memory, which is about 16 MiB on a 128 MB server:"
+                  "The largest file a download takes, 1 to 50 MB; a larger one is refused in words. A file is"
+                      + " held whole in the server's working memory, which is about 16 MB on a 128 MB server:"
                       + " a file larger than the server can hold is refused in words (the draft check warns"
                       + " when this is more than this server holds at once).")
           Integer largestMib,
@@ -176,15 +176,15 @@ public class SupabaseStorage implements ProcessNode<SupabaseStorage.Config> {
     Support.checkTemplate("contentType", c.contentType(), problems);
     Support.checkTemplate("attachAs", c.attachAs(), problems);
     if (c.largestMib() != null && (c.largestMib() < 1 || c.largestMib() > 50)) {
-      problems.add(Problem.error("largestMib", "From 1 to 50 MiB."));
+      problems.add(Problem.error("largestMib", "From 1 to 50 MB."));
     } else if (draft != null && draft.workingMemory() > 0 && !UPLOAD.equals(c.operation())) {
       long held = draft.workingMemory();
       if (cap(c) > held) {
         problems.add(
             Problem.warning(
                 "largestMib",
-                "A file of up to " + (cap(c) >> 20) + " MiB is more than this server can hold at once ("
-                    + Support.mib(held) + " of working memory; a 128 MB server holds about 16 MiB): a larger file is refused in words."));
+                "A file of up to " + (cap(c) >> 20) + " MB is more than this server can hold at once ("
+                    + Support.mb(held) + " of working memory; a 128 MB server holds about 16 MB): a larger file is refused in words."));
       }
     }
     return problems;
@@ -249,7 +249,7 @@ public class SupabaseStorage implements ProcessNode<SupabaseStorage.Config> {
     if (a.simulating()) {
       r.put("simulated", true);
       r.put("replace", replace);
-      host.log().info("Simulated: upload of " + Support.mib(file.size()) + " to " + bucket.strip() + ", nothing sent");
+      host.log().info("Simulated: upload of " + Support.mb(file.size()) + " to " + bucket.strip() + ", nothing sent");
       return Support.write(in, c.resultPath(), r);
     }
     var answer = a.upload(address, file, type, replace);

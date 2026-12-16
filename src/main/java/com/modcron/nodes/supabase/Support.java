@@ -109,9 +109,21 @@ final class Support {
     return n + " " + one + (n == 1 ? "" : "s");
   }
 
-  /** Bytes as MiB in words, such as "8 MiB" or "8.5 MiB". */
-  static String mib(long bytes) {
-    double m = bytes / (1024.0 * 1024.0);
-    return (m == Math.rint(m) ? String.valueOf((long) m) : String.format("%.1f", m)) + " MiB";
+  /**
+   * A size in words: exact bytes below 1 KB, KB below 1 MB, else MB, such as "700 bytes", "12.5 KB" or
+   * "8 MB" (1 KB is 1,024 bytes, 1 MB is 1,048,576 bytes), one decimal when not whole.
+   */
+  static String mb(long bytes) {
+    if (bytes < 1024) {
+      return bytes == 1 ? "1 byte" : bytes + " bytes";
+    }
+    if (bytes < 1024 * 1024) {
+      return decimal(bytes / 1024.0) + " KB";
+    }
+    return decimal(bytes / (1024.0 * 1024.0)) + " MB";
+  }
+
+  private static String decimal(double v) {
+    return v == Math.rint(v) ? String.valueOf((long) v) : String.format("%.1f", v);
   }
 }

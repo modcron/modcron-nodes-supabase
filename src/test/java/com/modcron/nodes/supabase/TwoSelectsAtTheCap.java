@@ -24,7 +24,7 @@ import tools.jackson.databind.JsonNode;
 public final class TwoSelectsAtTheCap {
   /** Rows whose text is just under the node's answer cap (about 1.7 KB of text each): more than the share holds at 12 times. */
   static final int CAP_ROWS = (int) (Supabase.BODY_CHARS * 95 / 100 / 1_700);
-  /** Rows that one select can hold alone but two cannot at once: {@link MemoryEstimate#jsonText} reserves about 10 MB for them, of the 16 MiB share. */
+  /** Rows that one select can hold alone but two cannot at once: {@link MemoryEstimate#jsonText} reserves about 10 MB for them, of the 16 MB share. */
   static final int SHARE_ROWS = (int) (10_000_000 / MemoryEstimate.jsonText(1_700));
   static int ROWS = CAP_ROWS;
 
@@ -39,7 +39,7 @@ public final class TwoSelectsAtTheCap {
       fake.on("GET", "/rest/v1/t0", s -> TwoAtTheLimit.page(s, ROWS));
       fake.on("GET", "/rest/v1/t1", s -> TwoAtTheLimit.page(s, ROWS));
       try (SmallServer server = SmallServer.start(Supabase.class, SupabaseProject.class, TwoAtTheLimit.Once.class, TwoAtTheLimit.Words.class)) {
-        System.out.println("Working memory: " + (server.workBytes() >> 20) + " MiB");
+        System.out.println("Working memory: " + (server.workBytes() >> 20) + " MB");
         server.service("proj", new SupabaseProject(fake.base(), FakeSupabase.JWT_KEY));
         for (String t : new String[] {"t0", "t1"}) {
           server.node("once-" + t, "supabase-limit-once", Map.of());

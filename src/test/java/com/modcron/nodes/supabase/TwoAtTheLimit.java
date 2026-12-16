@@ -28,7 +28,7 @@ import tools.jackson.databind.JsonNode;
  *       not an exit;
  *   <li>Supabase selecting a table of {@link #MEDIUM} such rows (about 0.7 MB of text, which {@link MemoryEstimate#jsonText} reserves 12 times over): within what it holds, so it must
  *       give them all;
- *   <li>Supabase Storage downloading a file of 5 MiB onto the Modcron message.
+ *   <li>Supabase Storage downloading a file of 5 MB onto the Modcron message.
  * </ul>
  *
  * Prints what arrived; exits 0 when each of the three ended in a result (whole) or a refusal in words,
@@ -91,7 +91,7 @@ public final class TwoAtTheLimit {
       fake.on("GET", "/rest/v1/medium", s -> page(s, MEDIUM));
       fake.on("GET", "/storage/v1/object/files/big.bin", s -> Answer.generated("", FILE, "").withLength());
       try (SmallServer server = SmallServer.start(Supabase.class, SupabaseStorage.class, SupabaseProject.class, Once.class, Words.class)) {
-        System.out.println("Working memory: " + (server.workBytes() >> 20) + " MiB");
+        System.out.println("Working memory: " + (server.workBytes() >> 20) + " MB");
         server.service("proj", new SupabaseProject(fake.base(), FakeSupabase.JWT_KEY));
         for (String t : new String[] {"big", "medium"}) {
           server.node("once-" + t, "supabase-limit-once", Map.of());

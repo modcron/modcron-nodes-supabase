@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 /**
  * The limit test: on the smallest server (a 128 MB heap, working memory as a server sizes it), at
  * once, a select of 10,000 wide rows (refused for its size), a select within it, and a download of
- * a 5 MiB file, end in a result or a refusal in words, never an exit.
+ * a 5 MB file, end in a result or a refusal in words, never an exit.
  */
 class LimitTest {
 

@@ -14,4 +14,4 @@ rows into groups (a failure part-way would leave some made); a GET mode for func
 that way, and the node cannot tell which).
 
 **Consequences:** A lost answer is an error, not a duplicate. A flow that must make sure checks the table from the error
-output. More than 10,000 rows, or about 4 MiB, in one go is refused in words: send them in groups.
+output. More than 10,000 rows, or about 4 MB, in one go is refused in words: send them in groups.

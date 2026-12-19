@@ -116,4 +116,26 @@ class CatalogueTest {
     assertThat(problems(Map.of("project", "p", "table", "t", "order", List.of(Map.of("column", ""))))).extracting(Problem::field).contains("order");
     assertThat(problems(Map.of("project", "p", "table", "t", "operation", "truncate"))).extracting(Problem::field).contains("operation");
   }
+
+  @Test
+  void sizesAreSaidInMbAndKbNeverMibOrKib() {
+    for (NodeTypeInfo t : load()) {
+      org.assertj.core.api.Assertions.assertThat(String.valueOf(t.description()))
+          .as(t.id())
+          .doesNotContainPattern("[KMG]iB");
+      unitsOf(t.id(), t.fields());
+    }
+  }
+
+  private static void unitsOf(String where, java.util.List<com.modcron.engine.FieldInfo> fields) {
+    if (fields == null) {
+      return;
+    }
+    for (var f : fields) {
+      org.assertj.core.api.Assertions.assertThat(f.label() + " / " + f.help())
+          .as(where + "." + f.name())
+          .doesNotContainPattern("[KMG]iB");
+      unitsOf(where + "." + f.name(), f.fields());
+    }
+  }
 }

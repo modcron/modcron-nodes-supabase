@@ -415,18 +415,43 @@ class SupabaseTest {
   }
 
   @Test
-  void anAnswerThatCannotBeReadAfterTheSendSaysItMayHaveBeenCarriedOutNeverTryAgain() {
-    byte[] huge = new byte[11 * 1024 * 1024];
-    java.util.Arrays.fill(huge, (byte) ' ');
-    sb.failNext(new FakeSupabase.Reply(201, huge, "application/json", false, Map.of()));
-    try (NodeHarness h = Rig.node(sb, Map.of("operation", "insert rows", "table", "items")).start()) {
-      h.send("{\"rows\":{\"name\":\"once\"}}");
-      String what = h.nextError().error().what();
-      assertThat(what)
-          .startsWith("Supabase received the request, but its answer could not be read (")
-          .contains("may or may not have been carried out")
-          .doesNotContain("Try again");
-      assertThat(sb.requests("POST")).hasSize(1);
+  void anAnswerThatCannotBeReadAfterTheSendSaysItMayHaveBeenCarriedOutNeverTryAgain() throws Exception {
+    // an answer that says it is 3 GB long: more than a client reads, so it cannot be read, after the request was sent
+    java.util.concurrent.atomic.AtomicInteger posts = new java.util.concurrent.atomic.AtomicInteger();
+    com.sun.net.httpserver.HttpServer server =
+        com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
+    server.createContext("/", x -> {
+      posts.incrementAndGet();
+      x.getRequestBody().readAllBytes();
+      x.getResponseHeaders().add("Content-Type", "application/json");
+      x.sendResponseHeaders(201, 3_000_000_000L);
+      try {
+        x.getResponseBody().write('[');
+        x.getResponseBody().flush();
+        Thread.sleep(50);
+      } catch (Exception e) {
+        // the client gave up
+      }
+      x.close();
+    });
+    server.start();
+    try {
+      var project = new SupabaseProject("http://127.0.0.1:" + server.getAddress().getPort(), "test-key");
+      try (NodeHarness h =
+          NodeHarness.of(Supabase.class)
+              .config(Map.of("project", "proj", "operation", "insert rows", "table", "items"))
+              .service("proj", project)
+              .start()) {
+        h.send("{\"rows\":{\"name\":\"once\"}}");
+        String what = h.nextError().error().what();
+        assertThat(what)
+            .startsWith("Supabase received the request, but its answer could not be read (")
+            .contains("may or may not have been carried out")
+            .doesNotContain("Try again");
+        assertThat(posts.get()).isEqualTo(1);
+      }
+    } finally {
+      server.stop(0);
     }
   }
 

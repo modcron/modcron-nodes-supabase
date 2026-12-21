@@ -2,7 +2,6 @@
 package com.modcron.nodes.supabase;
 
 import com.modcron.kit.CallFailed;
-import com.modcron.kit.KitHttp;
 import com.modcron.kit.KitRequest;
 import com.modcron.node.DraftView;
 import com.modcron.node.Field;
@@ -539,9 +538,8 @@ public class Supabase implements ProcessNode<Supabase.Config> {
           }
           if (size <= 1) {
             throw new NodeError(
-                "A single row is larger than the answer cap ("
-                    + Support.mb(KitHttp.DEFAULT_ANSWER_CAP)
-                    + "): ask for fewer columns",
+                "A single row cannot be read now: it needs more working memory than the server can give."
+                    + " Ask for fewer columns, or try again later",
                 f);
           }
           size = Math.max(1, size / 2);

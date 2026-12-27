@@ -92,11 +92,11 @@ final class Words {
       case "23502" -> "A column that must have a value was left empty.";
       case "22P02" -> "A value is not of the column's type.";
       case "57014" -> "The statement ran past the project's time limit: ask for less, or add an index.";
-      default -> byStatus(status, s);
+      default -> byStatus(status);
     };
   }
 
-  private static String byStatus(int status, Said s) {
+  private static String byStatus(int status) {
     return switch (status) {
       case 401 ->
           "The API key was not accepted: it may be wrong, expired or revoked. Copy the key again from the"

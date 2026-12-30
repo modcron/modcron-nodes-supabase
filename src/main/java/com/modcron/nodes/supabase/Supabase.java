@@ -537,7 +537,7 @@ public class Supabase implements ProcessNode<Supabase.Config> {
             throw f;
           }
           if (size <= 1) {
-            throw new NodeError("A single row cannot be read: " + f.getMessage() + ". Ask for fewer columns", f);
+            throw new NodeError("A single row cannot be read. " + f.getMessage() + ". Ask for fewer columns.", f);
           }
           size = Math.max(1, size / 2);
           continue;

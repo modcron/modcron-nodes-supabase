@@ -40,8 +40,7 @@ class RowTooLargeTest {
         h.send("{}");
         String what = h.nextError().error().what();
         assertThat(what)
-            .contains("A single row cannot be read: The answer from Supabase is larger than " + (SupabaseApi.ANSWER_STOP_BYTES >> 20) + " MB")
-            .contains("Ask for fewer columns");
+            .contains("A single row cannot be read. The answer from Supabase is larger than 60 MB, the most this node reads. Ask for fewer columns.");
       }
     } finally {
       server.stop(0);

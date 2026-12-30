@@ -27,6 +27,13 @@ final class SupabaseApi implements AutoCloseable {
   /** The service's name in errors and log lines. */
   static final String SERVICE = "Supabase";
 
+  /**
+   * Measured on a 512 MB server: a single answer up to 75 MB was delivered 3 of 3; 60 MB leaves room
+   * for other work. The parser's working copy of a long text is not counted, so a larger answer could
+   * end the server.
+   */
+  static final long ANSWER_STOP_BYTES = 60L * 1024 * 1024;
+
   private final KitHttp http;
   private final SupabaseProject settings; // what it was made from: the address and the key
   private final long cap; // the largest download in bytes, 0 for the kit's
@@ -105,6 +112,8 @@ final class SupabaseApi implements AutoCloseable {
       throw new NodeError("The project URL of the Supabase project service '" + service + "': " + e.getMessage());
     }
     kit.service(SERVICE).secret(key).secretHeader("apikey", key).errorWords(Words::of);
+    // downloads keep their own stop (attachmentCap)
+    kit.answerCap(ANSWER_STOP_BYTES);
     if (cap > 0) {
       kit.attachmentCap(cap);
     }

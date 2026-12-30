@@ -27,7 +27,7 @@ class AnswerStopTest {
               .start()) {
         h.send("{}");
         assertThat(h.nextError().error().what())
-            .contains("it is larger than " + (SupabaseApi.ANSWER_STOP_BYTES >> 20) + " MB, the most this node reads")
+            .contains("it is larger than 60 MB, the most this node reads")
             .contains("may or may not have been carried out");
       }
     }

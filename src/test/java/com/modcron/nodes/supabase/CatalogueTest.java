@@ -98,7 +98,7 @@ class CatalogueTest {
     }
   }
 
-  // ---------------------------------------------------------------- draft checks
+  // draft checks
 
   static List<Problem> problems(Map<String, ?> config) {
     return new Supabase().validate(Configs.build(Supabase.Config.class, config), null);

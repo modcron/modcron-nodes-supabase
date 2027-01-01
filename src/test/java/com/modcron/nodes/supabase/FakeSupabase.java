@@ -200,7 +200,7 @@ final class FakeSupabase implements AutoCloseable {
     return seen.stream().filter(s -> s.method().equals(method) && s.path().equals(path)).toList();
   }
 
-  // ---------------------------------------------------------------- serving
+  // serving
 
   private void serve(HttpExchange x) throws IOException {
     ByteArrayOutputStream bytes = new ByteArrayOutputStream();
@@ -282,7 +282,7 @@ final class FakeSupabase implements AutoCloseable {
     return out;
   }
 
-  // ---------------------------------------------------------------- the database
+  // the database
 
   private Reply rest(Seen s, String name) {
     Table t = tables.get(name);
@@ -622,7 +622,7 @@ final class FakeSupabase implements AutoCloseable {
     return Reply.json(200, JSON.valueToTree(r));
   }
 
-  // ---------------------------------------------------------------- storage
+  // storage
 
   private Reply storage(Seen s, String rest) {
     int slash = rest.indexOf('/');

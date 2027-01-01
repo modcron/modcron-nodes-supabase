@@ -54,7 +54,7 @@ class SupabaseTest {
     return sb.requests("GET", "/rest/v1/items");
   }
 
-  // ---------------------------------------------------------------- select
+  // select
 
   @Test
   void selectGivesRowsFilteredAndOrdered() {
@@ -237,7 +237,7 @@ class SupabaseTest {
     assertThat(gets()).isEmpty();
   }
 
-  // ---------------------------------------------------------------- insert, upsert
+  // insert, upsert
 
   @Test
   void insertMakesOneRowOrManyInOneRequestAndGivesThemBack() {
@@ -343,7 +343,7 @@ class SupabaseTest {
     }
   }
 
-  // ---------------------------------------------------------------- update, delete
+  // update, delete
 
   @Test
   void updateChangesTheRowsThatMatchAndGivesThemBack() {
@@ -455,7 +455,7 @@ class SupabaseTest {
     }
   }
 
-  // ---------------------------------------------------------------- functions
+  // functions
 
   @Test
   void aFunctionIsCalledWithArgumentsByNameAndItsAnswerIsTheResult() {
@@ -506,7 +506,7 @@ class SupabaseTest {
     }
   }
 
-  // ---------------------------------------------------------------- the key
+  // the key
 
   @Test
   void aKeySupabaseRefusesRaisesTheAlarmAndIsNeverInAnythingWritten() {
@@ -554,7 +554,7 @@ class SupabaseTest {
         .hasMessageContaining("No service named 'gone'");
   }
 
-  // ---------------------------------------------------------------- trouble
+  // trouble
 
   @Test
   void aThrottleIsWaitedOutAsSupabaseAsksAndTriedAgain() throws Exception {
@@ -595,7 +595,7 @@ class SupabaseTest {
     }
   }
 
-  // ---------------------------------------------------------------- simulate
+  // simulate
 
   @Test
   void simulatedNothingIsChangedAndNoFunctionIsCalled() {

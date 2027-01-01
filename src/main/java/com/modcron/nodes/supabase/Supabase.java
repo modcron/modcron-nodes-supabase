@@ -420,7 +420,7 @@ public class Supabase implements ProcessNode<Supabase.Config> {
     return Outputs.to("out", out);
   }
 
-  // ---------------------------------------------------------------- filters
+  // filters
 
   /** A filter's PostgREST parameter: its column and "operator.value". */
   static String[] filter(Filter f, Message in) throws NodeError {
@@ -492,7 +492,7 @@ public class Supabase implements ProcessNode<Supabase.Config> {
     return params;
   }
 
-  // ---------------------------------------------------------------- select
+  // select
 
   private Message select(Message in, NodeHost<Config> host, SupabaseApi a) throws Exception {
     Config c = host.config();
@@ -618,7 +618,7 @@ public class Supabase implements ProcessNode<Supabase.Config> {
     return String.join(",", parts);
   }
 
-  // ---------------------------------------------------------------- insert, upsert
+  // insert, upsert
 
   private Message insert(Message in, NodeHost<Config> host, SupabaseApi a, String op) throws Exception {
     Config c = host.config();
@@ -757,7 +757,7 @@ public class Supabase implements ProcessNode<Supabase.Config> {
     return Support.write(in, c.resultPath(), p);
   }
 
-  // ---------------------------------------------------------------- update, delete
+  // update, delete
 
   private Message update(Message in, NodeHost<Config> host, SupabaseApi a) throws Exception {
     Config c = host.config();
@@ -798,7 +798,7 @@ public class Supabase implements ProcessNode<Supabase.Config> {
     return changed(a.change(r, c.schema(), prefer), back, 0, false);
   }
 
-  // ---------------------------------------------------------------- function
+  // function
 
   private Message call(Message in, NodeHost<Config> host, SupabaseApi a) throws Exception {
     Config c = host.config();
@@ -823,7 +823,7 @@ public class Supabase implements ProcessNode<Supabase.Config> {
     return Support.write(in, c.resultPath(), answer.isMissingNode() ? Support.F.nullNode() : answer);
   }
 
-  // ---------------------------------------------------------------- reading the message
+  // reading the message
 
   private static String columnsList(String text) throws NodeError {
     List<String> cols = new ArrayList<>();

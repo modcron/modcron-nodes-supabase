@@ -128,7 +128,7 @@ final class SupabaseApi implements AutoCloseable {
     return http.simulating();
   }
 
-  // ---------------------------------------------------------------- addresses
+  // addresses
 
   /** Percent-encodes a text for a path segment or a query part. */
   static String enc(String s) {
@@ -209,7 +209,7 @@ final class SupabaseApi implements AutoCloseable {
     }
   }
 
-  // ---------------------------------------------------------------- the database
+  // the database
 
   /** Headers for the schema asked for: Accept-Profile for reads, Content-Profile for the rest. */
   static KitRequest schema(KitRequest r, String schema) {
@@ -297,7 +297,7 @@ final class SupabaseApi implements AutoCloseable {
     }
   }
 
-  // ---------------------------------------------------------------- storage
+  // storage
 
   /** Uploads an attachment; a POST, never repeated once it may have been received. */
   JsonNode upload(String path, Attachment file, String contentType, boolean replace) throws NodeError {

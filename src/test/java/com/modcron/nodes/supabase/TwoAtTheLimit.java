@@ -18,7 +18,7 @@ import java.util.Map;
 import tools.jackson.databind.JsonNode;
 
 /**
- * The limit test's work, run by {@link LimitTest} in a JVM of its own at 128 MB, the smallest
+ * The limit test's work, run by {@link LimitTest} in a JVM of its own at 128 MB, a small
  * server: in a real engine with working memory sized as a server sizes it ({@link SmallServer}),
  * three at once, against a stand-in that makes its answers as they are asked for:
  *

@@ -10,7 +10,7 @@ import java.util.Map;
 import tools.jackson.databind.JsonNode;
 
 /**
- * The cap test's work, run by {@link LimitTest} in a JVM of its own at 128 MB, the smallest server:
+ * The cap test's work, run by {@link LimitTest} in a JVM of its own at 128 MB, a small server:
  * two selects at once, each over a table of just under the node's answer cap ({@link
  * Supabase#BODY_CHARS} of text, so within what a node may hold), in a real engine with working
  * memory sized as a server sizes it ({@link SmallServer}).
